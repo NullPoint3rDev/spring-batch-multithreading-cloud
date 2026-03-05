@@ -1,0 +1,50 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: spring-batch-multithreading-cloud
+  datasource:
+    url: jdbc:h2:mem:batchdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+  sql:
+    init:
+      mode: always
+      schema-locations:
+        - classpath:schema.sql
+        - classpath:org/springframework/batch/core/schema-h2.sql
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: always
+
+---
+# Profile "minio": read CSV from S3/MinIO; otherwise classpath:data/products.csv is used
+spring:
+  config:
+    activate:
+      on-profile: minio
+  cloud:
+    aws:
+      credentials:
+        access-key: minioadmin
+        secret-key: minioadmin
+      region:
+        static: us-east-1
+      endpoint: http://localhost:9000
+      s3:
+        path-style-access-enabled: true
+
+batch:
+  csv:
+    path: s3://mybucket/data/products.csv
+  s3:
+    bucket: mybucket
+    input-key: data/products.csv
+    output-key: output/products-result.csv
